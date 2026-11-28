@@ -133,7 +133,7 @@ td{padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap;}
     <select id="f_crop"><option value="">Select Crop</option>
       <option value="Maize">Maize</option><option value="HY Paddy">HY Paddy</option><option value="Res Paddy">Res Paddy</option>
       <option value="Wheat">Wheat</option><option value="Cotton">Cotton</option><option value="Sorghum">Sorghum</option>
-      <option value="Pearl Millet">Pearl Millet</option><option value="Mustard">Mustard</option><option value="Fodder">Fodder</option><option value="Basmati">Basmati</option>
+      <option value="Pearl Millet">Pearl Millet</option><option value="Mustard">Mustard</option><option value="Forage">Forage</option><option value="Basmati">Basmati</option>
     </select>
 
     <label>FO Name <span class="req-star">*</span></label>
@@ -442,7 +442,7 @@ td{padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap;}
       </div>
       <div class="collapsible-body" id="body-analysis">
       <div class="filter-bar" id="analysisModeBar"></div>
-      <div id="fodderNoteAnalysis" style="display:none;font-size:11.5px;color:var(--gray);margin:2px 0 8px;">ℹ️ Fodder is left out of this "All Crops" view (its yield is biomass, not grain). Tap the <b>Fodder</b> crop chip to see it.</div>
+      <div id="fodderNoteAnalysis" style="display:none;font-size:11.5px;color:var(--gray);margin:2px 0 8px;">ℹ️ Forage is left out of this "All Crops" view (its yield is biomass, not grain). Tap the <b>Forage</b> crop chip to see it.</div>
       <div class="chart-box"><canvas id="chartAnalysis"></canvas></div>
     </div>
 
@@ -455,7 +455,7 @@ td{padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap;}
       </div>
       <div class="collapsible-body" id="body-crystalonly">
       <div style="font-size:11.5px;color:var(--gray);margin-bottom:8px;">Entries where no competitor was set up — Crystal's own average yield by hybrid</div>
-      <div id="fodderNoteCrystalOnly" style="display:none;font-size:11.5px;color:var(--gray);margin-bottom:8px;">ℹ️ Fodder is left out of this "All Crops" view (its yield is biomass, not grain). Tap the <b>Fodder</b> crop chip to see it.</div>
+      <div id="fodderNoteCrystalOnly" style="display:none;font-size:11.5px;color:var(--gray);margin-bottom:8px;">ℹ️ Forage is left out of this "All Crops" view (its yield is biomass, not grain). Tap the <b>Forage</b> crop chip to see it.</div>
       <div id="crystalOnlyTable"></div>
     </div>
 
@@ -564,10 +564,10 @@ const CRYSTAL_HYBRIDS = {
   "Res Paddy": ["IRICE 513", "IRICE 522", "Heera", "Divya", "Divyashree", "10X Gold", "Deepika", "Pro Poha"],
   Wheat: ["WHEAT 4110", "PA 4140"],
   Cotton: ["SP 7708 BGII", "SENAPATI", "SP 7710 BGII", "SP 904 V1", "SP 7114 BGII", "SP 7706 BGII", "SP 7270 BGII", "SP 7278 BGII", "CCH 666", "KING 2025"],
-  Sorghum: ["MLSH 2452"],
+  Sorghum: ["MLSH 2452", "CFSH-128", "CFSH-300", "GRAINSRGM", "CJ-2428", "MLSH - 296 GOLD", "MLSH-151", "MLSH-2428", "MLSH-296", "PA 8340", "PRADHAN"],
   "Pearl Millet": ["PA 9999 Power", "MILLET 9001", "MILLET 9190", "PA 9001 PROMAX", "PA 9070", "PA 9010", "PB 2712", "PB 1899"],
   Mustard: ["MUSTARD 5232", "MUSTARD 5235", "MUSTARD BASANT", "MUSTARD SUNHARI", "PA 5225"],
-  Fodder: ["CFSH-128", "CFSH-300", "SX 21", "SX-17", "ULTRA FEED", "GRAINSRGM", "CJ-2428", "MLSH - 296 GOLD", "MLSH-151", "MLSH-2428", "MLSH-296", "PA 8340", "PRADHAN", "DAIRY GREEN", "OATS-1", "OATS-2"],
+  Forage: ["SX 21", "SX-17", "ULTRA FEED", "DAIRY GREEN", "OATS-1", "OATS-2"],
   Basmati: ["PB 1692", "PB 1718", "PS 1853"]
 };
 const COMP_HYBRIDS = {
@@ -580,7 +580,7 @@ const COMP_HYBRIDS = {
   Sorghum: ["HTJH 3201", "HTJH 3204", "HTJH 3206", "PAC 537", "PAC 501", "Vitthal", "MSH 51", "Kurnool-186", "Kurnool-198"],
   "Pearl Millet": ["86M94", "86M95", "NATH SUPER 27", "US 7773", "HYTECH 4252", "86M98", "86M100"],
   Mustard: ["45S46", "45S47", "45S42", "SHRIRAM 1666"],
-  Fodder: ["DAIRY DELIGHT", "MEGA SWEET", "SIRA 400", "KENT"],
+  Forage: ["DAIRY DELIGHT", "MEGA SWEET", "SIRA 400", "KENT"],
   Basmati: []
 };
 
@@ -592,7 +592,7 @@ let dashLoadToken = 0; // prevents stale (slower) filter requests from overwriti
 let cacheTs = 0;
 const CACHE_TTL = 60000; // 60 seconds — filter clicks reuse cached data, no refetch
 let currentEditRowId = null;
-let currentEditCrop = null; // tracks crop of the row being edited in Update Yield — needed for Fodder yield-limit exemption
+let currentEditCrop = null; // tracks crop of the row being edited in Update Yield — needed for Forage yield-limit exemption
 let chartCropInst, chartZoneInst, chartAnalysisInst, chartHybridCompInst;
 let analysisMode = 'SoilType';
 
@@ -871,7 +871,7 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
   if (showYieldObs && observations && !isEnglishOnly(observations)) { missing.push("f_observations"); nonEnglish = true; }
   if (remarksVal && !isEnglishOnly(remarksVal)) { missing.push("f_remarks"); nonEnglish = true; }
 
-  // Yield sanity check — 3-digit yields are almost always typos (except Fodder, measured in bulk green weight)
+  // Yield sanity check — 3-digit yields are almost always typos (except Forage, measured in bulk green weight)
   let yieldTooHigh = false;
   if (showYieldObs) {
     if (isYieldTooHigh(crystalYield, crop)) { missing.push("f_crystalyield"); yieldTooHigh = true; }
@@ -899,7 +899,7 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
     else if (nonEnglish) msg = "Please type Observations/Remarks in English only";
     else if (dateBad) msg = "Date looks wrong — please check the year (must be 2025 to a month from today)";
     else if (demoQtyTooHigh) msg = "No. of Demo Packets must be less than 10 — please check";
-    else if (yieldTooHigh) msg = "Yield looks too high (100+) — please check, only Fodder can be 3-digit";
+    else if (yieldTooHigh) msg = "Yield looks too high (100+) — please check, only Forage can be 3-digit";
     else if (obsIssue) msg = "Observation needs at least 5 words, no plain numbers or dates";
     showToast(msg, true);
     return;
@@ -943,7 +943,9 @@ async function fetchAllData(force=false) {
   try {
     const res=await fetch(API_URL+"?action=list");
     const data=await res.json();
-    if (data.ok) { allRows=data.rows; cacheTs=now; }
+    // Crop was renamed Fodder -> Forage (Nov 2026). Older rows saved as "Fodder" are shown as Forage so
+    // dashboards, filters and the yield exemption treat old and new entries as one crop.
+    if (data.ok) { allRows=data.rows.map(r=>(r && r.Crop==="Fodder") ? Object.assign({},r,{Crop:"Forage"}) : r); cacheTs=now; }
     return allRows;
   } catch(e) { return allRows; } // on network error, keep showing last known data
 }
@@ -1209,7 +1211,7 @@ document.getElementById("updateYieldBtn").addEventListener("click", async () => 
   if (!isDamage && observations && !isEnglishOnly(observations)) { missing.push("u_observations"); nonEnglish = true; }
   if (remarks && !isEnglishOnly(remarks)) { missing.push("u_remarks"); nonEnglish = true; }
 
-  // Yield sanity check — 3-digit yields are almost always typos (except Fodder)
+  // Yield sanity check — 3-digit yields are almost always typos (except Forage)
   let yieldTooHigh = false;
   if (!isDamage) {
     if (isYieldTooHigh(crystalYield, currentEditCrop)) { missing.push("u_crystalyield"); yieldTooHigh = true; }
@@ -1223,7 +1225,7 @@ document.getElementById("updateYieldBtn").addEventListener("click", async () => 
     const obsIssue = missing.includes("u_observations") && observations && !yieldTooHigh;
     let msg = `${missing.length} required field(s) missing — highlighted in red`;
     if (nonEnglish) msg = "Please type Observations/Remarks in English only";
-    else if (yieldTooHigh) msg = "Yield looks too high (100+) — please check, only Fodder can be 3-digit";
+    else if (yieldTooHigh) msg = "Yield looks too high (100+) — please check, only Forage can be 3-digit";
     else if (obsIssue) msg = "Observation needs at least 5 words, no plain numbers or dates";
     showToast(msg, true);
     return;
@@ -1343,12 +1345,12 @@ function renderStats(rows){
 // vs "PA  6108" (extra space) from being counted as different hybrids when manually typed via "Other"
 // Shared helper: validate a genuine observation — at least 5 words, no word purely numeric or date-like
 // Shared helper: flag unrealistic 3-digit yield entries (typos like 120, 130 instead of 40, 40.5).
-// Fodder is exempt — its yield is bulk green biomass and genuinely runs 150-300+ Q/Acre.
+// Forage is exempt — its yield is bulk green biomass and genuinely runs 150-300+ Q/Acre.
 // Final safety net: every dropdown value MUST exactly match one of these known English
 // values before a submission is allowed through — regardless of what caused a mismatch
 // (translation, browser extension, or anything else), the submit is blocked, not silently
 // "fixed", so the FO knows to reselect properly.
-const VALID_CROPS = new Set(["Maize","HY Paddy","Res Paddy","Wheat","Cotton","Sorghum","Pearl Millet","Mustard","Fodder","Basmati"]);
+const VALID_CROPS = new Set(["Maize","HY Paddy","Res Paddy","Wheat","Cotton","Sorghum","Pearl Millet","Mustard","Forage","Basmati"]);
 const VALID_SEASONS = new Set(["Kharif 26-27","Rabi 26-27"]); // Rabi 25-26 closed for new entries (old rows still show in Dashboard/My Data)
 const VALID_ZONES = new Set(["ZONE-1","ZONE-2","ZONE-3","ZONE-4","ZONE-5"]);
 const VALID_FARMERCATS = new Set(["Progressive","Pradhan","Common"]);
@@ -1387,7 +1389,7 @@ function applyDateLimits(){
 applyDateLimits();
 
 function isYieldTooHigh(value, crop){
-  if(crop==="Fodder") return false;
+  if(crop==="Forage") return false;
   const v=parseFloat(value);
   if(isNaN(v)) return false;
   return v>=100;
@@ -1582,14 +1584,14 @@ function renderAnalysisModeBar(){
   bar.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{analysisMode=c.dataset.mode;renderAnalysisChart(getFilteredRows());}));
 }
 
-// Fodder yield is bulk green biomass (100-800 Q/Acre) — it cannot share an axis/average with grain crops
-// (10-50 Q/Acre). In the "All Crops" view it is left out of yield averages; pick the Fodder chip to see it.
+// Forage yield is bulk green biomass (100-800 Q/Acre) — it cannot share an axis/average with grain crops
+// (10-50 Q/Acre). In the "All Crops" view it is left out of yield averages; pick the Forage chip to see it.
 function yieldScopeRows(rows){
-  return activeCropFilter==="ALL" ? rows.filter(r=>r.Crop!=="Fodder") : rows;
+  return activeCropFilter==="ALL" ? rows.filter(r=>r.Crop!=="Forage") : rows;
 }
 function setFodderNote(id, rows){
   const el=document.getElementById(id); if(!el) return;
-  const has=activeCropFilter==="ALL" && rows.some(r=>r.Crop==="Fodder");
+  const has=activeCropFilter==="ALL" && rows.some(r=>r.Crop==="Forage");
   el.style.display=has?"block":"none";
 }
 function renderAnalysisChart(rows){
